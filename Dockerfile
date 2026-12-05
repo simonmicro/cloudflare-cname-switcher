@@ -1,4 +1,4 @@
-FROM rust:1.88-alpine as builder
+FROM rust:1.91-alpine as builder
 
 WORKDIR /app
 COPY src /app/src
