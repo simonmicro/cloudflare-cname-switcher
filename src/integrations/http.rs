@@ -154,9 +154,13 @@ impl HyperHttpClient {
                 // initialize ssl state machine
                 let mut root_cert_store = tokio_rustls::rustls::RootCertStore::empty();
                 root_cert_store.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-                let config = tokio_rustls::rustls::ClientConfig::builder()
-                    .with_root_certificates(root_cert_store)
-                    .with_no_client_auth();
+                let config = tokio_rustls::rustls::ClientConfig::builder_with_provider(
+                    tokio_rustls::rustls::crypto::aws_lc_rs::default_provider().into(),
+                )
+                .with_safe_default_protocol_versions()
+                .expect("safe TLS protocol versions should be supported")
+                .with_root_certificates(root_cert_store)
+                .with_no_client_auth();
                 let connector = tokio_rustls::TlsConnector::from(std::sync::Arc::new(config));
                 let dnsname = rustls_pki_types::ServerName::try_from(host).unwrap();
                 let tls_stream =
